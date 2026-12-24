@@ -13,6 +13,13 @@ const OLD_DEFAULT_BIO =
 const OLD_DEFAULT_ABOUT_P0 =
   'Saya merupakan lulusan Sarjana Terapan (D4) bidang Pembangunan Ekonomi Kewilayahan dari Universitas Gadjah Mada dengan IPK 3,58 / 4,00. Latar belakang akademik dan pengalaman lapangan membekali saya dalam mengumpulkan, membersihkan, memetakan, serta menganalisis data ekonomi, kependudukan, dan pembangunan wilayah. Hasil analisis saya sajikan melalui laporan yang terstruktur dan visualisasi yang mudah dipahami.';
 
+function normalizeAssetPath(url: string): string {
+  if (url.startsWith('/assets/')) {
+    return `.${url}`;
+  }
+  return url;
+}
+
 function mergeWithDefaults(candidate: Partial<PortfolioData>): PortfolioData {
   const mergedProfile = {
     ...DEFAULT_PORTFOLIO_DATA.profile,
@@ -25,6 +32,7 @@ function mergeWithDefaults(candidate: Partial<PortfolioData>): PortfolioData {
       ...(candidate.profile?.socials || {}),
     },
   };
+  mergedProfile.heroImage = normalizeAssetPath(mergedProfile.heroImage || '');
 
   if (mergedProfile.headline === OLD_DEFAULT_HEADLINE) {
     mergedProfile.headline = DEFAULT_PORTFOLIO_DATA.profile.headline;
@@ -176,17 +184,28 @@ function mergeWithDefaults(candidate: Partial<PortfolioData>): PortfolioData {
     }
   }
 
+  const normalizedExperiences = (
+    Array.isArray(candidate.experiences) ? candidate.experiences : DEFAULT_PORTFOLIO_DATA.experiences
+  ).map((exp) => ({ ...exp, photoUrl: normalizeAssetPath(exp.photoUrl || '') }));
+
+  const normalizedProjects = mergedProjects.map((proj) => ({
+    ...proj,
+    imageUrl: normalizeAssetPath(proj.imageUrl || ''),
+  }));
+
+  const normalizedGallery = (
+    Array.isArray(candidate.gallery) ? candidate.gallery : DEFAULT_PORTFOLIO_DATA.gallery
+  ).map((item) => ({ ...item, imageUrl: normalizeAssetPath(item.imageUrl || '') }));
+
   return {
     profile: mergedProfile,
     stats: Array.isArray(candidate.stats) ? candidate.stats : DEFAULT_PORTFOLIO_DATA.stats,
     education: Array.isArray(candidate.education)
       ? candidate.education
       : DEFAULT_PORTFOLIO_DATA.education,
-    experiences: Array.isArray(candidate.experiences)
-      ? candidate.experiences
-      : DEFAULT_PORTFOLIO_DATA.experiences,
-    projects: mergedProjects,
-    gallery: Array.isArray(candidate.gallery) ? candidate.gallery : DEFAULT_PORTFOLIO_DATA.gallery,
+    experiences: normalizedExperiences,
+    projects: normalizedProjects,
+    gallery: normalizedGallery,
     skillGroups: mergedSkillGroups,
     skillHighlight: mergedSkillHighlight,
     certifications: mergedCertifications,

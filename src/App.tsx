@@ -1334,6 +1334,10 @@ export default function App() {
         onUpdateData={(updater) => setData(updater)}
         onClose={() => setDrawerOpen(false)}
         onNotify={showToast}
+        onExportJson={handleExportJson}
+        onImportJson={(f) => {
+          void handleImportJson(f);
+        }}
       />
 
       {/* ACTION TOAST */}

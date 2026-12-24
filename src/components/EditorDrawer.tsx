@@ -2,12 +2,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
+  Download,
   ImagePlus,
   Moon,
   Pencil,
   Plus,
   Sun,
   Trash2,
+  Upload,
   X,
 } from 'lucide-react';
 import { ACCENT_PALETTES, PRESET_PORTFOLIO_IMAGES } from '../data/defaultPortfolio';
@@ -41,6 +43,8 @@ interface EditorDrawerProps {
   onUpdateData: (updater: (prev: PortfolioData) => PortfolioData) => void;
   onClose: () => void;
   onNotify: (message: string) => void;
+  onExportJson?: () => void;
+  onImportJson?: (file: File) => void;
 }
 
 const INPUT_CLASS =
@@ -62,8 +66,11 @@ export const EditorDrawer: React.FC<EditorDrawerProps> = ({
   onUpdateData,
   onClose,
   onNotify,
+  onExportJson,
+  onImportJson,
 }) => {
   const multiGalleryRef = useRef<HTMLInputElement>(null);
+  const importJsonRef = useRef<HTMLInputElement>(null);
   const [toolsDraft, setToolsDraft] = useState('');
   const [bulletsDraft, setBulletsDraft] = useState('');
 
@@ -1739,10 +1746,42 @@ export const EditorDrawer: React.FC<EditorDrawerProps> = ({
         </div>
 
         {/* Drawer Footer */}
-        <div className="px-6 py-3.5 border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex items-center justify-between">
-          <span className="text-xs text-zinc-500 dark:text-zinc-400">
-            Tersimpan otomatis secara lokal
-          </span>
+        <div className="px-6 py-3.5 border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {onExportJson && (
+              <button
+                type="button"
+                onClick={onExportJson}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Ekspor JSON</span>
+              </button>
+            )}
+            {onImportJson && (
+              <>
+                <input
+                  ref={importJsonRef}
+                  type="file"
+                  accept="application/json,.json"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) onImportJson(file);
+                    e.target.value = '';
+                  }}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => importJsonRef.current?.click()}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900 cursor-pointer"
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>Impor JSON</span>
+                </button>
+              </>
+            )}
+          </div>
           <button
             type="button"
             onClick={onClose}
